@@ -67,9 +67,14 @@
     }
 
     /* Barra de navegación sólida al hacer scroll */
+    var header = document.querySelector(".site-header");
     if (nav) {
         var onScroll = function () {
-            nav.classList.toggle("is-scrolled", window.scrollY > 24);
+            var scrolled = window.scrollY > 24;
+            nav.classList.toggle("is-scrolled", scrolled);
+            if (header) {
+                header.classList.toggle("is-scrolled", scrolled);
+            }
         };
         onScroll();
         window.addEventListener("scroll", onScroll, { passive: true });

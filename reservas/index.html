@@ -5,7 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reservas | Habana 6</title>
     <meta name="description" content="Solicita una reserva para Habana 6 con fecha, lugar y datos del evento.">
-    <link rel="icon" type="image/png" href="/Habana_6/img/LogoNuevo.jpeg?v=20260624">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Habana 6">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:title" content="Reservas | Habana 6">
+    <meta property="og:description" content="Solicita una reserva para Habana 6 con fecha, lugar y datos del evento.">
+    <meta property="og:image" content="/Habana_6/img/Foto_Todos.jpeg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/jpeg" href="/Habana_6/img/LogoNuevo.jpeg?v=20260624">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -13,18 +20,18 @@
         rel="stylesheet"
     >
     <link rel="stylesheet" href="/Habana_6/styles.css?v=20260503-1">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
 </head>
 <body>
     <a class="skip-link" href="#main">Saltar al contenido</a>
 
     <header class="hero hero-subpage" id="inicio">
-        <nav class="nav" aria-label="Navegacion principal">
+        <nav class="nav" aria-label="Navegación principal">
             <a class="brand" href="/Habana_6/">
                 <img src="/Habana_6/img/LogoNuevo.jpeg?v=20260624" alt="Logo de Habana 6">
                 <span>Habana 6</span>
             </a>
-            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menu">
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menú">
                 <span aria-hidden="true">&#9776;</span>
             </button>
             <div class="nav-links" id="nav-links">
@@ -61,7 +68,7 @@
                         <p class="eyebrow">Solicitud</p>
                         <h2 id="reservation-title">Datos para revisar tu reserva.</h2>
                         <p>
-                            Al enviar, se abrira WhatsApp con la solicitud. Tambien quedará lista una confirmación
+                            Al enviar, se abrirá WhatsApp con la solicitud. También quedará lista una confirmación
                             para el número registrado.
                         </p>
                     </div>
@@ -87,7 +94,7 @@
                             <label class="form-field" for="reservation-event">
                                 Tipo de evento
                                 <select id="reservation-event" name="tipo_evento" required>
-                                    <option value="">Selecciona una opcion</option>
+                                    <option value="">Selecciona una opción</option>
                                     <option value="Boda">Boda</option>
                                     <option value="Fiesta privada">Fiesta privada</option>
                                     <option value="Evento empresarial">Evento empresarial</option>
@@ -117,14 +124,14 @@
                                     id="reservation-message"
                                     name="detalles"
                                     rows="5"
-                                    placeholder="Duracion, espacio, presupuesto aproximado o cualquier dato importante."
+                                    placeholder="Duración, espacio, presupuesto aproximado o cualquier dato importante."
                                 ></textarea>
                             </label>
                         </div>
                         <div class="form-actions">
                             <button class="button button-primary" type="submit">Enviar solicitud</button>
                             <a class="button button-secondary confirmation-link" id="client-confirmation-link" href="#" target="_blank" rel="noreferrer" hidden>
-                                Confirmacion al numero registrado
+                                Confirmación al número registrado
                             </a>
                             <p class="reservation-status" id="reservation-status" role="status" aria-live="polite"></p>
                         </div>
@@ -137,7 +144,7 @@
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <img src="/Habana_6/img/LogoNuevo.jpeg?v=20260624" alt="Logo de Habana 6">
+                <img loading="lazy" decoding="async" src="/Habana_6/img/LogoNuevo.jpeg?v=20260624" alt="Logo de Habana 6">
                 <div>
                     <strong>Habana 6</strong>
                     <p class="muted">Música cubana en vivo para eventos</p>
@@ -149,7 +156,7 @@
                     <a href="/Habana_6/historia/">Historia</a>
                     <a href="/Habana_6/integrantes/">Integrantes</a>
                     <a href="/Habana_6/videos/">Videos</a>
-                    <a href="/Habana_6/contacto/">Contacto</a>
+                    <a href="/Habana_6/reservas/">Reservas</a>
                     <a href="/Habana_6/contacto/">Contacto</a>
                 </nav>
                 <div class="socials">
@@ -162,7 +169,7 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
     <script>
         (function () {
             const year = document.getElementById("year");
@@ -261,7 +268,13 @@
             }
 
             if (reservationDate) {
-                reservationDate.min = new Date().toISOString().slice(0, 10);
+                // Fecha local (no UTC): en Colombia toISOString() salta al día siguiente desde las 7 p. m.
+                const today = new Date();
+                reservationDate.min = [
+                    today.getFullYear(),
+                    String(today.getMonth() + 1).padStart(2, "0"),
+                    String(today.getDate()).padStart(2, "0")
+                ].join("-");
             }
 
             function normalizePhone(value) {
@@ -334,16 +347,22 @@
 
                     function sendToWhatsapp() {
                         const message = encodeURIComponent(buildAdminMessage(data));
-                        window.open("https://wa.me/" + adminPhone + "?text=" + message, "_blank", "noopener");
+                        const whatsappUrl = "https://wa.me/" + adminPhone + "?text=" + message;
+                        const popup = window.open(whatsappUrl, "_blank");
+
+                        // Si el navegador bloquea la ventana (p. ej. el de Instagram), abrir en la misma pestaña.
+                        if (!popup) {
+                            window.location.href = whatsappUrl;
+                            return;
+                        }
+
+                        popup.opener = null;
                         showClientConfirmationLink();
 
                         if (reservationStatus) {
-                            reservationStatus.textContent = "Se abrio WhatsApp con la solicitud. Tambien dejamos lista la confirmacion al numero registrado.";
+                            reservationStatus.textContent = "Se abrió WhatsApp con la solicitud. También dejamos lista la confirmación al número registrado.";
                         }
-                        // Limpiar el formulario incluso cuando se abre WhatsApp directamente
-                        if (reservationForm) {
-                            reservationForm.reset();
-                        }
+                        // No se limpia el formulario: si el mensaje no llegó a enviarse, los datos siguen ahí para reintentar.
                     }
 
                     if (confirmationLink) {
@@ -368,7 +387,7 @@
                             }
 
                             if (reservationStatus) {
-                                reservationStatus.textContent = "Solicitud enviada. La confirmacion se enviara al WhatsApp registrado.";
+                                reservationStatus.textContent = "Solicitud enviada. La confirmación se enviará al WhatsApp registrado.";
                             }
                             reservationForm.reset();
                         })
@@ -380,7 +399,7 @@
         })();
     </script>
     <div class="mini-logos" aria-hidden="true">
-        <img src="/Habana_6/img/foto_percumenor.jpeg" class="mini-logo mini-top-left instrument-golden" alt="">
+        <img loading="lazy" decoding="async" src="/Habana_6/img/foto_percumenor.jpeg" class="mini-logo mini-top-left instrument-golden" alt="">
     </div>
 </body>
 </html>
